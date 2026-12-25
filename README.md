@@ -19,7 +19,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 
 - [x] Initial GitHub repository setup
 - [x] **Segment 1** – Project Foundation and Repository Structure
-- [ ] Segment 2 – Dataset Collection and Exploration
+- [x] **Segment 2** – Dataset Collection and Exploration
 - [ ] Segment 3 – Data Preprocessing and Baseline ML Model
 - [ ] Segment 4 – DistilBERT Fine-Tuning
 - [ ] Segment 5 – Hybrid Detection Engine
@@ -27,6 +27,17 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [ ] Segment 7 – FastAPI Backend
 - [ ] Segment 8 – Streamlit Frontend
 - [ ] Segment 9 – Integration, Testing and Final Documentation
+
+## Dataset Summary (Segment 2)
+
+| Source | Raw Rows | Cleaned Contribution | Attack Type(s) |
+| --- | --- | --- | --- |
+| `deepset/prompt-injections` | 662 | 662 (399 benign, 263 malicious) | `benign`, `prompt_injection` |
+| `jackhhao/jailbreak-classification` | 1,998 | 1,971 (1,323 benign, 648 malicious) | `benign`, `jailbreak` |
+| **Primary Combined Dataset** | **2,660** | **2,633 (65.4% benign / 34.6% malicious)** | **Direct injections & jailbreaks** |
+| `microsoft/llmail-inject-challenge` (FP emails) | 203 | 160 unique benign emails (separate eval set) | `benign_email_fp_test` |
+
+The 461,640 raw indirect-injection email submissions from `microsoft/llmail-inject-challenge` are documented and intentionally excluded from the primary direct-prompt training set. Full analysis, statistics, and charts are available in [`data/README.md`](data/README.md), [`results/dataset_stats.json`](results/dataset_stats.json), and [`notebooks/01_dataset_exploration.ipynb`](notebooks/01_dataset_exploration.ipynb).
 
 ## Repository Structure
 
@@ -46,6 +57,8 @@ PromptGuard/
 │   ├── __init__.py
 │   ├── config.py
 │   ├── preprocessing/
+│   │   ├── __init__.py
+│   │   └── dataset_builder.py
 │   ├── detection/
 │   └── evaluation/
 ├── models/
@@ -54,8 +67,14 @@ PromptGuard/
 ├── backend/
 ├── frontend/
 ├── tests/
-│   └── test_foundation.py
+│   ├── test_foundation.py
+│   └── test_dataset.py
 ├── results/
+│   ├── dataset_stats.json
+│   ├── eda_attack_types.png
+│   ├── eda_class_distribution.png
+│   ├── eda_source_comparison.png
+│   └── eda_text_length_distribution.png
 ├── .env.example
 ├── pyproject.toml
 ├── requirements.txt
@@ -104,27 +123,22 @@ Python 3.10+, PyTorch, Hugging Face Transformers, DistilBERT, Scikit-learn, Pand
    cp .env.example .env
    ```
 
-   On Windows (PowerShell):
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+## Reproducing Segment 2 & Running Tests
 
-## Verification & Execution
+Download the public benchmark files and build the cleaned datasets + EDA charts:
 
-Run the automated foundation test suite:
+```bash
+python -c "from src.preprocessing.dataset_builder import build_segment2_datasets; build_segment2_datasets(download_if_missing=True)"
+```
+
+If raw files are already downloaded in `data/raw/`:
+
+```bash
+python -m src.preprocessing.dataset_builder
+```
+
+Run the full automated test suite:
 
 ```bash
 pytest
 ```
-
-Verify configuration loading directly:
-
-```bash
-python -c "from src.config import get_config; print(get_config())"
-```
-
-### Upcoming Execution Entrypoints
-
-- **Notebooks (`notebooks/`):** Dataset exploration, preprocessing, baseline training, Colab DistilBERT fine-tuning, and robustness evaluation (Segments 2–6).
-- **Backend API (`backend/main.py`):** FastAPI service with Swagger UI (Segment 7).
-- **Dashboard (`frontend/app.py`):** Interactive Streamlit + Plotly UI (Segment 8).
