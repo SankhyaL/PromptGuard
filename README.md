@@ -21,7 +21,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [x] **Segment 1** – Project Foundation and Repository Structure
 - [x] **Segment 2** – Dataset Collection and Exploration
 - [x] **Segment 3** – Data Preprocessing and Baseline ML Model
-- [x] **Segment 4** – DistilBERT Fine-Tuning *(training module & Colab GPU notebook complete; GPU fine-tuning pending execution on Colab)*
+- [x] **Segment 4** – DistilBERT Fine-Tuning *(trained on Google Colab CUDA GPU; best epoch 2)*
 - [ ] Segment 5 – Hybrid Detection Engine
 - [ ] Segment 6 – Adversarial Robustness Evaluation
 - [ ] Segment 7 – FastAPI Backend
@@ -62,6 +62,24 @@ The 461,640 raw indirect-injection email submissions from `microsoft/llmail-inje
 | OOD – LLMail FP Benign Emails | 160 | — | — | — | — | — | — | **0.0000 (0/160)** |
 
 Test confusion matrix: `[[258, 1], [16, 121]]`. Thirteen of the sixteen missed attacks occur on shorter/multilingual `deepset` direct prompt injections, strongly motivating DistilBERT fine-tuning (Segment 4) and context-aware rules (Segment 5).
+
+## DistilBERT Fine-Tuning Results (Segment 4 – Google Colab CUDA GPU)
+
+Fine-tuned `distilbert-base-uncased` (`max_length=256`, `batch_size=16`, `lr=2e-5`, `3` epochs, inverse-frequency weighted `CrossEntropyLoss` `[0.7641, 1.4465]`, `46.76s` on CUDA). Validation checkpointing cleanly selected **epoch 2** (`val_loss=0.1122`, `val_f1=0.9524`) before mild overfitting at epoch 3 (`train_loss=0.0444`, `val_loss=0.1375`).
+
+| Model / Slice | n | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TF-IDF + LR (Test Overall) | 396 | 0.9571 | **0.9918** | 0.8832 | 0.9344 | 0.9850 | 0.9790 | **0.0039** |
+| **DistilBERT (Test Overall)** | **396** | **0.9672** | 0.9627 | **0.9416** | **0.9520** | **0.9933** | **0.9899** | 0.0193 |
+| TF-IDF + LR (`deepset`) | 100 | 0.8600 | 0.9643 | 0.6750 | 0.7941 | 0.9456 | 0.8883 | 0.0167 |
+| **DistilBERT (`deepset`)** | **100** | **0.9200** | **0.9706** | **0.8250** | **0.8919** | **0.9679** | **0.9652** | 0.0167 |
+| TF-IDF + LR (`jackhhao`) | 296 | **0.9899** | **1.0000** | 0.9691 | **0.9843** | 0.9927 | 0.9935 | **0.0000** |
+| **DistilBERT (`jackhhao`)** | **296** | 0.9831 | 0.9600 | **0.9897** | 0.9746 | **0.9990** | **0.9981** | 0.0201 |
+| **DistilBERT (OOD LLMail FP)** | 160 | — | — | — | — | — | — | **0.0000 (0/160, mean p=0.0067)** |
+
+- **Test confusion matrix (DistilBERT):** `[[254, 5], [8, 129]]` — cut missed attacks in half (`16` → `8`) and boosted `deepset` direct-injection recall by **+15.0 percentage points** (`67.5%` → `82.5%`).
+- Exact truncation at `max_length=256`: train `21.79%`, val `21.41%`, test `20.96%`.
+- Real metrics & charts: [`results/distilbert_metrics.json`](results/distilbert_metrics.json), [`results/distilbert_config.json`](results/distilbert_config.json), [`results/distilbert_training_curves.png`](results/distilbert_training_curves.png), [`results/distilbert_confusion_matrix.png`](results/distilbert_confusion_matrix.png).
 
 ## Repository Structure
 

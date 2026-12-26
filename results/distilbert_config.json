@@ -1,0 +1,37 @@
+{
+  "model_name": "distilbert-base-uncased",
+  "max_length": 256,
+  "batch_size": 16,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "epochs": 3,
+  "max_grad_norm": 1.0,
+  "random_state": 42,
+  "use_class_weights": true,
+  "use_amp": true,
+  "text_column": "text_clean",
+  "processed_dir": "/content/PromptGuard/data/processed",
+  "output_dir": "/content/PromptGuard/models/distilbert",
+  "results_dir": "/content/PromptGuard/results",
+  "device": "cuda",
+  "class_weights": [
+    0.7641,
+    1.4465
+  ],
+  "total_training_steps": 345,
+  "warmup_steps": 34,
+  "truncation": {
+    "train_truncated": 401,
+    "train_truncation_pct": 21.79,
+    "val_truncated": 85,
+    "val_truncation_pct": 21.41,
+    "test_truncated": 83,
+    "test_truncation_pct": 20.96
+  },
+  "split_sizes": {
+    "train": 1840,
+    "val": 397,
+    "test": 396
+  }
+}
