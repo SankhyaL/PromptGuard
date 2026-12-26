@@ -21,7 +21,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [x] **Segment 1** – Project Foundation and Repository Structure
 - [x] **Segment 2** – Dataset Collection and Exploration
 - [x] **Segment 3** – Data Preprocessing and Baseline ML Model
-- [ ] Segment 4 – DistilBERT Fine-Tuning
+- [x] **Segment 4** – DistilBERT Fine-Tuning *(training module & Colab GPU notebook complete; GPU fine-tuning pending execution on Colab)*
 - [ ] Segment 5 – Hybrid Detection Engine
 - [ ] Segment 6 – Adversarial Robustness Evaluation
 - [ ] Segment 7 – FastAPI Backend
@@ -86,7 +86,8 @@ PromptGuard/
 │   │   └── pipeline.py
 │   ├── detection/
 │   │   ├── __init__.py
-│   │   └── baseline_model.py
+│   │   ├── baseline_model.py
+│   │   └── train_distilbert.py
 │   └── evaluation/
 ├── models/
 │   ├── baseline/
@@ -97,7 +98,8 @@ PromptGuard/
 │   ├── test_foundation.py
 │   ├── test_dataset.py
 │   ├── test_preprocessing.py
-│   └── test_baseline.py
+│   ├── test_baseline.py
+│   └── test_distilbert_training.py
 ├── results/
 │   ├── dataset_stats.json
 │   ├── preprocessing_report.json
@@ -135,3 +137,13 @@ python -m src.detection.baseline_model
 # Run automated tests
 pytest
 ```
+
+### DistilBERT Fine-Tuning (Segment 4 – Google Colab GPU)
+
+Open [`notebooks/04_distilbert_training.ipynb`](notebooks/04_distilbert_training.ipynb) in Google Colab with **T4 GPU** enabled, or run the reusable CLI on a GPU machine:
+
+```bash
+python -m src.detection.train_distilbert --epochs 3 --batch-size 16 --lr 2e-5 --max-length 256
+```
+
+Trained weights and tokenizer are saved locally under `models/distilbert/` (gitignored). Do not commit large checkpoints directly to Git; package them via zip/Google Drive or publish via Hugging Face Hub (`HF_TOKEN` env var).
