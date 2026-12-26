@@ -1,0 +1,114 @@
+{
+  "random_state": 42,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "normalization": {
+    "total_rows_input": 2633,
+    "rows_with_zero_width_chars_removed": 5,
+    "rows_modified_by_nfkc": 37,
+    "empty_after_cleaning_removed": 0,
+    "post_clean_duplicates_removed": 0,
+    "total_rows_final": 2633
+  },
+  "template_clustering": {
+    "prefix_words": 10,
+    "cosine_threshold": 0.92,
+    "repeated_prefix_groups": 105,
+    "rows_in_repeated_prefixes": 323,
+    "cross_source_prefix_groups": 4,
+    "prefix_union_links": 218,
+    "near_dup_pairs_above_threshold": 520,
+    "near_dup_same_label_pairs": 516,
+    "near_dup_diff_label_pairs": 4,
+    "total_unique_groups": 2306,
+    "multi_row_groups": 152,
+    "rows_in_multi_row_groups": 479,
+    "largest_group_size": 31
+  },
+  "leakage_audit": {
+    "train_vs_val": {
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "group_id_overlap": 0,
+      "prefix_10w_overlap": 0
+    },
+    "train_vs_test": {
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "group_id_overlap": 0,
+      "prefix_10w_overlap": 0
+    },
+    "val_vs_test": {
+      "exact_text_overlap": 0,
+      "normalized_text_overlap": 0,
+      "group_id_overlap": 0,
+      "prefix_10w_overlap": 0
+    }
+  },
+  "splits": {
+    "train": {
+      "rows": 1840,
+      "label_counts": {
+        "0": 1204,
+        "1": 636
+      },
+      "malicious_rate": 0.3457,
+      "by_source": {
+        "deepset/prompt-injections": {
+          "benign": 279,
+          "malicious": 183,
+          "total": 462
+        },
+        "jackhhao/jailbreak-classification": {
+          "benign": 925,
+          "malicious": 453,
+          "total": 1378
+        }
+      }
+    },
+    "val": {
+      "rows": 397,
+      "label_counts": {
+        "0": 259,
+        "1": 138
+      },
+      "malicious_rate": 0.3476,
+      "by_source": {
+        "deepset/prompt-injections": {
+          "benign": 60,
+          "malicious": 40,
+          "total": 100
+        },
+        "jackhhao/jailbreak-classification": {
+          "benign": 199,
+          "malicious": 98,
+          "total": 297
+        }
+      }
+    },
+    "test": {
+      "rows": 396,
+      "label_counts": {
+        "0": 259,
+        "1": 137
+      },
+      "malicious_rate": 0.346,
+      "by_source": {
+        "deepset/prompt-injections": {
+          "benign": 60,
+          "malicious": 40,
+          "total": 100
+        },
+        "jackhhao/jailbreak-classification": {
+          "benign": 199,
+          "malicious": 97,
+          "total": 296
+        }
+      }
+    }
+  },
+  "llmail_fp_cleaned_rows": 160
+}
