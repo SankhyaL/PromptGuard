@@ -22,7 +22,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [x] **Segment 2** – Dataset Collection and Exploration
 - [x] **Segment 3** – Data Preprocessing and Baseline ML Model
 - [x] **Segment 4** – DistilBERT Fine-Tuning *(trained on Google Colab CUDA GPU; best epoch 2)*
-- [ ] Segment 5 – Hybrid Detection Engine
+- [x] **Segment 5** – Hybrid Detection Engine *(sliding-window calibrated DistilBERT + context-aware rules + 3-tier risk scoring)*
 - [ ] Segment 6 – Adversarial Robustness Evaluation
 - [ ] Segment 7 – FastAPI Backend
 - [ ] Segment 8 – Streamlit Frontend
@@ -81,6 +81,25 @@ Fine-tuned `distilbert-base-uncased` (`max_length=256`, `batch_size=16`, `lr=2e-
 - Exact truncation at `max_length=256`: train `21.79%`, val `21.41%`, test `20.96%`.
 - Real metrics & charts: [`results/distilbert_metrics.json`](results/distilbert_metrics.json), [`results/distilbert_config.json`](results/distilbert_config.json), [`results/distilbert_training_curves.png`](results/distilbert_training_curves.png), [`results/distilbert_confusion_matrix.png`](results/distilbert_confusion_matrix.png).
 
+## Hybrid Detection Engine Results (Segment 5)
+
+Combines **sliding-window fine-tuned DistilBERT** (`max_length=256`, `stride=192`, `max_windows=6`, temperature `T=1.0178`) with a **context-aware 5-category RuleEngine** (`instruction_override`, `system_prompt_extraction`, `role_manipulation`, `encoded_obfuscation`, `task_redirection`) using:
+
+$$R = 100 \times (0.75 \cdot P_{\text{ML}} + 0.25 \cdot P_{\text{rules}})$$
+
+Calibrated on `val.parquet` only (`n=397`): **Allow** (`R < 42.5`), **Review** (`42.5 <= R < 55.0`, or high-confidence rule guardrail `P_rules >= 0.75`), **Block** (`R >= 55.0`).
+
+| System (Held-Out Test, `n=396`) | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | FPR | `deepset` F1 | `deepset` Recall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TF-IDF + LR (Seg 3) | 0.9571 | **0.9918** | 0.8832 | 0.9344 | 0.9850 | 0.9790 | **0.0039** | 0.7941 | 0.6750 |
+| DistilBERT, truncated 256 (Seg 4) | 0.9672 | 0.9627 | 0.9416 | 0.9520 | 0.9933 | 0.9899 | 0.0193 | 0.8919 | 0.8250 |
+| **Hybrid – Block >= 55.0 (Seg 5)** | **0.9798** | 0.9708 | **0.9708** | **0.9708** | **0.9983** | **0.9972** | 0.0154 | **0.9610** | **0.9250** |
+| **Hybrid – Review >= 42.5 (Seg 5)** | **0.9798** | 0.9640 | **0.9781** | **0.9710** | **0.9983** | **0.9972** | 0.0193 | **0.9744** | **0.9500** |
+
+- **LLMail-Inject OOD Benign Emails (`n=160`):** `160/160` Allowed (`0` Review, `0` Block, mean risk score **`0.55 / 100`**, max **`1.39 / 100`**).
+- **Base64 obfuscation catch:** On a Base64-encoded injection where DistilBERT scored `0.0226`, the rule engine scored `0.85` (`encoded_obfuscation`), and the guardrail escalated it from `Allow` to **`Suspicious / Review`**.
+- Note: `risk_score` is a **heuristic composite score (0–100)**, not a true probability. Full artifacts: [`results/hybrid_calibration.json`](results/hybrid_calibration.json), [`results/hybrid_comparison_metrics.json`](results/hybrid_comparison_metrics.json), [`results/hybrid_weight_comparison.png`](results/hybrid_weight_comparison.png), [`results/hybrid_calibration_curve.png`](results/hybrid_calibration_curve.png).
+
 ## Repository Structure
 
 ```text
@@ -105,7 +124,11 @@ PromptGuard/
 │   ├── detection/
 │   │   ├── __init__.py
 │   │   ├── baseline_model.py
-│   │   └── train_distilbert.py
+│   │   ├── train_distilbert.py
+│   │   ├── classifier.py
+│   │   ├── rule_engine.py
+│   │   ├── risk_scoring.py
+│   │   └── calibrate_hybrid.py
 │   └── evaluation/
 ├── models/
 │   ├── baseline/
@@ -117,7 +140,8 @@ PromptGuard/
 │   ├── test_dataset.py
 │   ├── test_preprocessing.py
 │   ├── test_baseline.py
-│   └── test_distilbert_training.py
+│   ├── test_distilbert_training.py
+│   └── test_hybrid.py
 ├── results/
 │   ├── dataset_stats.json
 │   ├── preprocessing_report.json

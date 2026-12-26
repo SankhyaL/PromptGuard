@@ -1,0 +1,11 @@
+{
+  "backend": "distilbert",
+  "temperature": 1.0178,
+  "ml_weight": 0.75,
+  "rule_weight": 0.25,
+  "suspicious_threshold": 42.5,
+  "malicious_threshold": 55.0,
+  "score_formula": "R = 100 * (ml_weight * P_ML + rule_weight * P_rules)",
+  "calibration_method": "single-parameter temperature scaling minimizing validation NLL",
+  "threshold_methodology": "malicious_threshold >= 55.0 minimizes auto-block errors (val FPR <= 0.015); suspicious_threshold >= 20.0 captures borderline/encoded threats for review (val Recall >= 0.97)."
+}
