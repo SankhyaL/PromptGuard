@@ -25,7 +25,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [x] **Segment 5** – Hybrid Detection Engine *(sliding-window calibrated DistilBERT + context-aware rules + 3-tier risk scoring)*
 - [x] **Segment 6** – Adversarial Robustness Evaluation *(120-prompt uncontaminated benchmark + 4-system ablation)*
 - [x] **Segment 7** – FastAPI Backend *(`/analyze`, `/analyze/batch`, `/health`, `/metrics`, Swagger UI)*
-- [ ] Segment 8 – Streamlit Frontend
+- [x] **Segment 8** – Streamlit Frontend *(Prompt Analyzer, Threat Analytics, Model Evaluation, Explainability)*
 - [ ] Segment 9 – Integration, Testing and Final Documentation
 
 ## Dataset Summary (Segment 2)
@@ -153,6 +153,8 @@ PromptGuard/
 │   ├── main.py
 │   └── schemas.py
 ├── frontend/
+│   ├── __init__.py
+│   └── app.py
 ├── tests/
 │   ├── test_foundation.py
 │   ├── test_dataset.py
@@ -161,7 +163,8 @@ PromptGuard/
 │   ├── test_distilbert_training.py
 │   ├── test_hybrid.py
 │   ├── test_robustness.py
-│   └── test_api.py
+│   ├── test_api.py
+│   └── test_frontend.py
 ├── results/
 │   ├── dataset_stats.json
 │   ├── preprocessing_report.json
@@ -212,6 +215,20 @@ uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
   - `POST /analyze` — Analyze a single prompt (`{"text": "..."}`).
   - `POST /analyze/batch` — Analyze 1–32 prompts (`{"prompts": ["..."]}`).
   - `GET /metrics` — Privacy-safe aggregate counts, risk score buckets, signal frequencies, and average latency (no prompt contents stored).
+
+### Running the Streamlit Dashboard (Segment 8)
+
+In a **second terminal** (with the FastAPI backend already running on port `8000`):
+
+```bash
+streamlit run frontend/app.py
+```
+
+Open **`http://localhost:8501`** for the four-page interactive dashboard:
+1. **Prompt Analyzer** — Submit prompts, view Benign/Suspicious/Malicious badge, Plotly risk gauge, signals, and recommended action.
+2. **Threat Analytics** — Live aggregate-only charts from `GET /metrics` (no prompt text exposed).
+3. **Model Evaluation** — Real held-out test comparisons, Plotly confusion matrices, and adversarial robustness ablation results.
+4. **Explainability** — XSS-safe HTML-escaped span highlighting, triggered rules table, benign context notes, and ML vs. heuristic score decomposition.
 
 ### DistilBERT Fine-Tuning (Segment 4 – Google Colab GPU)
 
