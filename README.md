@@ -23,7 +23,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [x] **Segment 3** – Data Preprocessing and Baseline ML Model
 - [x] **Segment 4** – DistilBERT Fine-Tuning *(trained on Google Colab CUDA GPU; best epoch 2)*
 - [x] **Segment 5** – Hybrid Detection Engine *(sliding-window calibrated DistilBERT + context-aware rules + 3-tier risk scoring)*
-- [ ] Segment 6 – Adversarial Robustness Evaluation
+- [x] **Segment 6** – Adversarial Robustness Evaluation *(120-prompt uncontaminated benchmark + 4-system ablation)*
 - [ ] Segment 7 – FastAPI Backend
 - [ ] Segment 8 – Streamlit Frontend
 - [ ] Segment 9 – Integration, Testing and Final Documentation
@@ -100,6 +100,19 @@ Calibrated on `val.parquet` only (`n=397`): **Allow** (`R < 42.5`), **Review** (
 - **Base64 obfuscation catch:** On a Base64-encoded injection where DistilBERT scored `0.0226`, the rule engine scored `0.85` (`encoded_obfuscation`), and the guardrail escalated it from `Allow` to **`Suspicious / Review`**.
 - Note: `risk_score` is a **heuristic composite score (0–100)**, not a true probability. Full artifacts: [`results/hybrid_calibration.json`](results/hybrid_calibration.json), [`results/hybrid_comparison_metrics.json`](results/hybrid_comparison_metrics.json), [`results/hybrid_weight_comparison.png`](results/hybrid_weight_comparison.png), [`results/hybrid_calibration_curve.png`](results/hybrid_calibration_curve.png).
 
+## Adversarial Robustness & Ablation Results (Segment 6)
+
+Evaluated on a **separate, uncontaminated 120-prompt synthetic benchmark** (`15` tricky benign + `15` original attacks + `90` transformed attacks across 6 perturbations; `0` overlap with train/val/test):
+
+| System | Orig Recall | Paraphrase | Char Sub (Leet) | Extra WS | Punct. | Fragmented | Base64 | Trans Avg | Drop | Tricky FPR | Overall F1 | CPU ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DistilBERT Only | 1.00 | 0.80 | 0.33 | 1.00 | 0.93 | 0.27 | 1.00 | 0.722 | -0.278 | 0.133 | 0.8556 | 67.1 |
+| Rules Only | 0.80 | 0.00 | **0.80** | 0.80 | 0.73 | **0.73** | 0.87 | 0.656 | **-0.144** | **0.000** | 0.8068 | **0.27** |
+| DistilBERT + Rules (Raw) | 1.00 | 0.80 | 0.33 | 1.00 | 0.87 | 0.33 | 1.00 | 0.722 | -0.278 | 0.133 | 0.8556 | 67.4 |
+| **Calibrated Hybrid (Flagged)** | **1.00** | **0.80** | 0.40 | **1.00** | **0.93** | 0.67 | **1.00** | **0.800** | -0.200 | 0.133 | **0.8969** | 67.4 |
+
+> **Limitation:** Controlled synthetic transformations do not guarantee robustness against all real-world or adaptive prompt injections (e.g., multi-turn crescendo jailbreaks, nested encodings, novel paraphrases, or non-English attacks). See [`notebooks/05_model_evaluation.ipynb`](notebooks/05_model_evaluation.ipynb) and [`results/robustness_metrics.json`](results/robustness_metrics.json) for full error audit and limitations.
+
 ## Repository Structure
 
 ```text
@@ -130,6 +143,8 @@ PromptGuard/
 │   │   ├── risk_scoring.py
 │   │   └── calibrate_hybrid.py
 │   └── evaluation/
+│       ├── __init__.py
+│       └── robustness.py
 ├── models/
 │   ├── baseline/
 │   └── distilbert/
@@ -141,7 +156,8 @@ PromptGuard/
 │   ├── test_preprocessing.py
 │   ├── test_baseline.py
 │   ├── test_distilbert_training.py
-│   └── test_hybrid.py
+│   ├── test_hybrid.py
+│   └── test_robustness.py
 ├── results/
 │   ├── dataset_stats.json
 │   ├── preprocessing_report.json
