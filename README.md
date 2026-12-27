@@ -24,7 +24,7 @@ PromptGuard is a defensive AI/ML security system designed to detect prompt injec
 - [x] **Segment 4** – DistilBERT Fine-Tuning *(trained on Google Colab CUDA GPU; best epoch 2)*
 - [x] **Segment 5** – Hybrid Detection Engine *(sliding-window calibrated DistilBERT + context-aware rules + 3-tier risk scoring)*
 - [x] **Segment 6** – Adversarial Robustness Evaluation *(120-prompt uncontaminated benchmark + 4-system ablation)*
-- [ ] Segment 7 – FastAPI Backend
+- [x] **Segment 7** – FastAPI Backend *(`/analyze`, `/analyze/batch`, `/health`, `/metrics`, Swagger UI)*
 - [ ] Segment 8 – Streamlit Frontend
 - [ ] Segment 9 – Integration, Testing and Final Documentation
 
@@ -149,6 +149,9 @@ PromptGuard/
 │   ├── baseline/
 │   └── distilbert/
 ├── backend/
+│   ├── __init__.py
+│   ├── main.py
+│   └── schemas.py
 ├── frontend/
 ├── tests/
 │   ├── test_foundation.py
@@ -157,7 +160,8 @@ PromptGuard/
 │   ├── test_baseline.py
 │   ├── test_distilbert_training.py
 │   ├── test_hybrid.py
-│   └── test_robustness.py
+│   ├── test_robustness.py
+│   └── test_api.py
 ├── results/
 │   ├── dataset_stats.json
 │   ├── preprocessing_report.json
@@ -195,6 +199,19 @@ python -m src.detection.baseline_model
 # Run automated tests
 pytest
 ```
+
+### Running the FastAPI Backend (Segment 7)
+
+```bash
+uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+- **Swagger UI:** `http://127.0.0.1:8000/docs`
+- **Endpoints:**
+  - `GET /health` — Readiness check, active model backend, calibrated temperature, weights, and thresholds.
+  - `POST /analyze` — Analyze a single prompt (`{"text": "..."}`).
+  - `POST /analyze/batch` — Analyze 1–32 prompts (`{"prompts": ["..."]}`).
+  - `GET /metrics` — Privacy-safe aggregate counts, risk score buckets, signal frequencies, and average latency (no prompt contents stored).
 
 ### DistilBERT Fine-Tuning (Segment 4 – Google Colab GPU)
 
